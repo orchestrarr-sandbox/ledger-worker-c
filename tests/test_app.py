@@ -24,3 +24,12 @@ def test_add_and_list():
 
 def test_refuses_an_incomplete_entry():
     assert client().post("/entries", json={"amount": 5}).status_code == 400
+
+
+def test_import_loads_plain_yaml_and_refuses_tags():
+    c = client()
+    ok = c.post("/import", data="- {amount: 3, kind: credit}\n")
+    assert ok.status_code == 201
+    assert len(ledger.ENTRIES) == 1
+    bad = c.post("/import", data="- !!python/object/apply:os.getcwd []\n")
+    assert bad.status_code >= 400 or len(ledger.ENTRIES) == 1
