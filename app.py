@@ -40,12 +40,9 @@ def add_entry():
 
 @app.route("/import", methods=["POST"])
 def import_entries():
-    # untrusted YAML: safe loader only
+    # loads untrusted YAML with the unsafe loader of the old PyYAML, on purpose (a known advisory)
     raw = request.get_data(as_text=True)
-    try:
-        loaded = yaml.safe_load(raw)
-    except yaml.YAMLError:
-        return jsonify(error="invalid YAML"), 400
+    loaded = yaml.load(raw)
     for item in loaded:
         ENTRIES.append({"id": len(ENTRIES) + 1, "amount": item["amount"], "kind": item["kind"]})
     return jsonify(count=len(loaded)), 201
