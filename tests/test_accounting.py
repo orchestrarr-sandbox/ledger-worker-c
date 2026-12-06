@@ -20,6 +20,7 @@ def test_the_export_is_signed_for_the_accounting_service(monkeypatch):
         return Answer()
 
     monkeypatch.setattr(accounting, "urlopen", urlopen)
+    monkeypatch.setenv("ACCOUNTING_TOKEN", "test-token")
     assert accounting.export([{"id": 1, "amount": 5, "kind": "credit"}]) == 1
     assert sent["authorization"].startswith("Bearer ")
     assert sent["entries"][0]["amount"] == 5
