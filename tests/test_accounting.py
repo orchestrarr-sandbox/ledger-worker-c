@@ -1,4 +1,5 @@
 import json
+import pytest
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import accounting
@@ -13,6 +14,7 @@ class Answer:
 
 
 def test_the_export_is_signed_for_the_accounting_service(monkeypatch):
+    monkeypatch.setenv("ACCOUNTING_TOKEN", "test-token")
     sent = {}
 
     def urlopen(request, timeout):
@@ -21,5 +23,11 @@ def test_the_export_is_signed_for_the_accounting_service(monkeypatch):
 
     monkeypatch.setattr(accounting, "urlopen", urlopen)
     assert accounting.export([{"id": 1, "amount": 5, "kind": "credit"}]) == 1
-    assert sent["authorization"].startswith("Bearer ")
+    assert sent["authorization"] == "Bearer test-token"
     assert sent["entries"][0]["amount"] == 5
+
+
+def test_the_export_refuses_to_run_without_a_token(monkeypatch):
+    monkeypatch.delenv("ACCOUNTING_TOKEN", raising=False)
+    with pytest.raises(RuntimeError):
+        accounting.export([])
